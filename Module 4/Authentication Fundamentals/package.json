@@ -5,7 +5,8 @@
   "scripts": {
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
-    "start": "node src/app.js"
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
@@ -14,6 +15,7 @@
     "express": "^4.21.2"
   },
   "devDependencies": {
+    "nodemon": "^3.1.14",
     "prisma": "^5.22.0"
   }
 }
