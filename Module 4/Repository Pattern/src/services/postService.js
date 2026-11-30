@@ -1,43 +1,54 @@
+
 const postStore = require('../data/postStore');
 
-function listPosts() {
-  return postStore.posts;
+const posts = new Map(
+  postStore.posts.map(post => [post.id, { ...post }])
+);
+
+let nextId = Math.max(0, ...posts.keys()) + 1;
+
+// Storage implementation is isolated here.
+// For Prisma migration, replace Map operations and ID generation
+// with database queries. Keep the five method contracts unchanged.
+
+function findAll() {
+  return Array.from(posts.values());
 }
 
-function getPost(id) {
-  return postStore.posts.find((post) => post.id === Number(id)) || null;
+function findById(id) {
+  return posts.get(Number(id)) || null;
 }
 
-function createPost(fields) {
-  if (!fields || !fields.title) {
-    const error = new Error('Title is required');
-    error.statusCode = 422;
-    throw error;
-  }
-
+function create(fields) {
   const post = {
-    id: postStore.nextId(),
-    title: fields.title,
-    body: fields.body || '',
-    authorId: fields.authorId,
+    ...fields,
+    id: nextId++,
   };
-  postStore.posts.push(post);
+
+  posts.set(post.id, post);
   return post;
 }
 
-function updatePost(id, patch) {
-  const post = getPost(id);
+function update(id, patch) {
+  const post = findById(id);
+
   if (!post) return null;
-  if (patch.title !== undefined) post.title = patch.title;
-  if (patch.body !== undefined) post.body = patch.body;
-  return post;
+
+  const updatedPost = { ...post, ...patch };
+  posts.set(Number(id), updatedPost);
+
+  return updatedPost;
 }
 
-function removePost(id) {
-  const index = postStore.posts.findIndex((post) => post.id === Number(id));
-  if (index === -1) return false;
-  postStore.posts.splice(index, 1);
-  return true;
+function remove(id) {
+  return posts.delete(Number(id));
 }
 
-module.exports = { listPosts, getPost, createPost, updatePost, removePost };
+module.exports = {
+  findAll,
+  findById,
+  create,
+  update,
+  remove,
+};
+  
